@@ -4,17 +4,46 @@
 #install.packages("pacman")
 #library(pacman)
 
-p_load(geniusr,dplyr, tidytext)
+#There is a taylor swift package for R that shows promise of being updated for 
+#TLOASG so I'm using that
+#stand on the shoulders of giants
+p_load(taylor,dplyr, tidytext, sentimentr, tidyr)
 
-#ts artist id get_artist(1177)
 
-# search_artist(search_term = "Taylor Swift")
+#track_row <- which(track_lyrics$track_name == "Cruel Summer")
+#dat <- track_lyrics$lyrics[[track_row]]
 
-taylor_songs <- get_artist_songs_df(artist_id = 1177, sort = c("popularity"))
+#emo <- emotion(dat$lyric)
 
-#for each song, get the lyric information?
-for (i in 1:length(taylor_songs$song_id)){
-  print(i)
-  print(taylor_songs$song_id[i])
+#sent <- sentiment(dat$lyric)
+
+#dat2 <- pivot_wider(emo, names_from = emotion_type, values_from = c(emotion, emotion_count))
+
+
+all_songs <- taylor_all_songs
+
+all_songs$track_name <- gsub(pattern = "[[:punct:]]", replacement= '', all_songs$track_name)
+
+all_info <- NULL
+
+#theres a smarter way of doing this w/o a loop like with a group etc but i am lazy rn
+for (i in 1:nrow(all_songs)){
+  #i <- 114
   
-}#end for
+  print(i)
+  #print()
+  
+  curSong <- all_songs[i,]
+  
+  curLyrics <- curSong %>% unnest(lyrics)
+  
+  curEmotions <- pivot_wider(emotion(curLyrics$lyric), names_from = emotion_type, values_from = c(emotion, emotion_count))
+  
+  curLyrics <- curLyrics %>% left_join(y = curEmotions, by = join_by(line == element_id))
+  
+  all_info <- rbind(all_info, curLyrics)
+  
+  
+}
+
+
