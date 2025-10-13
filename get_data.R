@@ -6,7 +6,14 @@
 # There is a taylor swift package for R that shows promise of being updated for
 # TLOASG so I'm using that
 # stand on the shoulders of giants
-p_load(taylor, dplyr, tidytext, sentimentr, tidyr, styler)
+p_load(taylor, dplyr, tidytext, sentimentr, tidyr, styler, tm, koRpus )
+
+#install.koRpus.lang("en")
+
+library(koRpus.lang.en)
+
+#source: https://www.kaggle.com/datasets/amirsher/the-new-dalechall-familiar-words-list?resource=download
+dale_chall_list <- read.table("dale-chall-list.txt")
 
 
 # track_row <- which(track_lyrics$track_name == "Cruel Summer")
@@ -38,3 +45,54 @@ for (i in 1:nrow(all_songs)) {
 
   all_lyric_emotions <- rbind(all_lyric_emotions, cur_lyrics)
 } # end of for loop
+
+cur_Song_Analysis <- NULL
+
+#run emotion algo for the entire song? would this change anything vs the sum of the output line by line?
+for (i in 1:nrow(all_songs)) {
+  
+  i <- 1
+  cur_song <- all_songs[i, ]
+  
+  cur_lyrics_combined <- paste(cur_song$lyrics[[1]]$lyric, collapse = " ")
+
+  cur_emotions <- pivot_wider(emotion(cur_lyrics_combined), names_from = emotion_type, values_from = c(emotion, emotion_count))
+  
+  #readability
+  
+  cur_lyrics_combined_sentances <- paste(cur_song$lyrics[[1]]$lyric, collapse = ". ")
+  
+  writeLines(cur_lyrics_combined_sentances, "curLyrics.txt")
+  
+  tokLyrics <- tokenize("curLyrics.txt", lang = "en")
+  
+  readingOutputs <- readability(tokLyrics, word.list = list(Dale.Chall=dale_chall_list), quiet = TRUE)
+  
+  cur_emotions$DaleChallGrade <- readingOutputs@Dale.Chall$grade
+  
+  cur_emotions$DaleChallAge <-readingOutputs@Dale.Chall$age
+  
+  cur_emotions$DaleChallPercent <-readingOutputs@Dale.Chall$pct
+  
+  cur_emotions$FleschReadingEase <- readingOutputs@Flesch$RE
+  
+  cur_emotions$FleschGrade <- readingOutputs@Flesch$grade
+  
+  diversity <- lex.div(tokLyrics, char=c(), quiet = TRUE)
+  
+  #diversity[1:14]
+  
+  
+  
+  
+  ###
+  
+  
+  #cur_lyrics <- cur_lyrics %>% left_join(y = cur_emotions, by = join_by(line == element_id))
+  
+  #all_lyric_emotions <- rbind(all_lyric_emotions, cur_lyrics)
+} # end of for loop
+
+
+
+
