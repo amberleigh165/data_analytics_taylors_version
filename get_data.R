@@ -46,21 +46,37 @@ for (i in 1:nrow(all_songs)) {
   all_lyric_emotions <- rbind(all_lyric_emotions, cur_lyrics)
 } # end of for loop
 
-cur_Song_Analysis <- NULL
+song_Analysis <- NULL
 
 #run emotion algo for the entire song? would this change anything vs the sum of the output line by line?
 for (i in 1:nrow(all_songs)) {
   
-  i <- 1
+  i <- 318
   cur_song <- all_songs[i, ]
   
-  cur_lyrics_combined <- paste(cur_song$lyrics[[1]]$lyric, collapse = " ")
-
-  cur_emotions <- pivot_wider(emotion(cur_lyrics_combined), names_from = emotion_type, values_from = c(emotion, emotion_count))
+  print(cur_song$track_name)
   
+ 
+  cur_lyrics_combined <- paste(cur_song$lyrics[[1]]$lyric , collapse = " ")
+  
+  lyric_clean <- gsub(x = cur_lyrics_combined, pattern = "\\.{2,}", replacement= "")
+  
+  lyric_clean <- gsub(x = lyric_clean, pattern = "\\?[\n\\s]*", replacement= "")
+  
+  lyric_clean <- gsub(x = lyric_clean, pattern = "\\:[\n\\s]*", replacement= "")
+  
+  lyric_clean <- gsub(x = lyric_clean, pattern = "\\.[\n\\s]*", replacement= "")
+  
+  lyric_clean <- gsub(x = lyric_clean, pattern = "\\![\n\\s]*", replacement= "")
+  
+  cur_emotions <- pivot_wider(emotion(lyric_clean), names_from = emotion_type, values_from = c(emotion, emotion_count))
+  
+  print(nrow(cur_emotions))
+  
+  if (nrow(cur_emotions) > 1) break
   #readability
   
-  cur_lyrics_combined_sentances <- paste(cur_song$lyrics[[1]]$lyric, collapse = ". ")
+  cur_lyrics_combined_sentances <- paste(cur_song$lyrics[[1]]$lyric , collapse = ". ")
   
   writeLines(cur_lyrics_combined_sentances, "curLyrics.txt")
   
@@ -78,12 +94,16 @@ for (i in 1:nrow(all_songs)) {
   
   cur_emotions$FleschGrade <- readingOutputs@Flesch$grade
   
+  cur_emotions$songname <- cur_song$track_name
+  
+  cur_emotions$row <- i
+  
   diversity <- lex.div(tokLyrics, char=c(), quiet = TRUE)
   
-  #diversity[1:14]
-  
-  
-  
+  cur_emotions <- cbind(cur_emotions, t(data.frame(diversity[1:14])))
+  print("here!!!")
+  song_Analysis <- rbind(song_Analysis, cur_emotions)
+  print("fin")
   
   ###
   
