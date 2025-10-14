@@ -28,6 +28,8 @@ dale_chall_list <- read.table("dale-chall-list.txt")
 
 all_songs <- taylor_all_songs
 
+all_songs <- all_songs %>%
+  filter(track_name != "Silent Night")
 # all_songs$track_name <- gsub(pattern = "[[:punct:]]", replacement= '', all_songs$track_name)
 
 all_lyric_emotions <- NULL
@@ -51,7 +53,7 @@ song_Analysis <- NULL
 #run emotion algo for the entire song? would this change anything vs the sum of the output line by line?
 for (i in 1:nrow(all_songs)) {
   
-  i <- 318
+  #i <- 318
   cur_song <- all_songs[i, ]
   
   print(cur_song$track_name)
@@ -68,6 +70,8 @@ for (i in 1:nrow(all_songs)) {
   lyric_clean <- gsub(x = lyric_clean, pattern = "\\.[\n\\s]*", replacement= "")
   
   lyric_clean <- gsub(x = lyric_clean, pattern = "\\![\n\\s]*", replacement= "")
+  
+  lyric_clean <- gsub(x = lyric_clean, pattern = "\\!.[\n\\s]*", replacement= "")
   
   cur_emotions <- pivot_wider(emotion(lyric_clean), names_from = emotion_type, values_from = c(emotion, emotion_count))
   
